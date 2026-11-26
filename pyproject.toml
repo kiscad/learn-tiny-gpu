@@ -1,0 +1,14 @@
+[project]
+name = "learn-tiny-gpu"
+version = "0.1.0"
+description = "一步步复现 tiny-gpu(极简教学 GPU)的学习仓库:关卡式笔记与 cocotb 仿真工程"
+readme = "README.md"
+authors = [
+    { name = "sam.chen", email = "0109chenchen@gmail.com" }
+]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    # cocotb 必须锁 1.x:tiny-gpu 的 Makefile 依赖 1.x 的 `cocotb-config --prefix`,
+    # 该参数在 cocotb 2.0 已移除,装 2.x 会在 make 时报 unrecognized arguments: --prefix
+    "cocotb==1.8.1",
+]

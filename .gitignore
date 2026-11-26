@@ -1,0 +1,20 @@
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# 仿真产物(cocotb + iverilog)
+build/
+sim_build/
+results.xml
+*.vcd
+*.fst
+
+# 本地工具(建议移到 $PATH,不入库)
+sv2v-Linux/
+
+# IDE / 系统
+.idea/
+.vscode/
+.DS_Store

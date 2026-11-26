@@ -1,0 +1,39 @@
+version = 1
+revision = 5
+requires-python = "==3.12.*"
+
+[[package]]
+name = "cocotb"
+version = "1.8.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "find-libpython" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/4e/43/e4339bc57886296ca30cc22d6c141a8d66098c71156973bc39c5d119dcb0/cocotb-1.8.1.tar.gz", hash = "sha256:1499dbe0d4d10676bc9b234861e1df171a7f02aca6b696b5fadf01fe61e3a4f6", size = 294718, upload-time = "2023-10-06T18:54:44.491Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/89/d4/e5957c9f7cc6ffb95a2b19b2feaa625cbdbd57375287743917b7f8a6aae0/cocotb-1.8.1-cp312-cp312-macosx_10_9_x86_64.whl", hash = "sha256:9d70978a5c587fc26c66c3f0e8a5bc0545a70397cbfd15b342685fed38959fc1", size = 574872, upload-time = "2023-10-06T18:53:58.571Z" },
+    { url = "https://files.pythonhosted.org/packages/0a/7d/57cbfcddcd1636cfcc815887acbbd6967e5266714d1af2c197a086e66e7d/cocotb-1.8.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:5692e56925de8d71ce8d379bd80a2e103fe0fba1e0c4c3b539b10eafe22fb6c1", size = 3796936, upload-time = "2023-10-06T18:54:01.07Z" },
+    { url = "https://files.pythonhosted.org/packages/36/5b/9c09eeef5630860e6ae75bca21fce0ea388ee3c45a6c3cd570e66330b5bb/cocotb-1.8.1-cp312-cp312-manylinux_2_5_i686.manylinux1_i686.manylinux_2_17_i686.manylinux2014_i686.whl", hash = "sha256:4cbfb462315b12f157381c388f3ab5a074c0293e54852f8851152bf295bf6807", size = 3693385, upload-time = "2023-10-06T18:54:02.815Z" },
+    { url = "https://files.pythonhosted.org/packages/cb/cf/226a39cf8a25aea3e35a9dcbb9bc0eff641229ab8e648b837cbe40365e8b/cocotb-1.8.1-cp312-cp312-win32.whl", hash = "sha256:ac5fa8f47613c1487156d20fb09d4679566572922971ea922ec5acec38629fa9", size = 478306, upload-time = "2023-10-06T18:54:05.018Z" },
+    { url = "https://files.pythonhosted.org/packages/a3/4a/f37d7b564ab8640631d38bf874c95d2a5e3efebf50dafedb554bc28842b2/cocotb-1.8.1-cp312-cp312-win_amd64.whl", hash = "sha256:b9e7a09d0f76115f02d9c957110d5970e759c2bc8d1d5a448716ed3a67a66367", size = 511169, upload-time = "2023-10-06T18:54:06.356Z" },
+]
+
+[[package]]
+name = "find-libpython"
+version = "0.5.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/70/60/951b7ca316ab3ec928ed788de5fcb30b4a0292704e50b872c8edf24c11fe/find_libpython-0.5.1.tar.gz", hash = "sha256:12a0fb39ff8dcc64ad0fd554b1bd142ea4a8c4c18e5da6043a547ce7b25559fe", size = 9402, upload-time = "2026-02-11T03:18:04.844Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/34/1f/1d6079f4f0540aaa368aa20d89d98eda42f081c397a822c547340e32d1e3/find_libpython-0.5.1-py3-none-any.whl", hash = "sha256:723a8cfe6fed255a1f58b53c62ed556fb340ec0d456e9863ebc01a5cc047607d", size = 9201, upload-time = "2026-02-11T03:18:03.263Z" },
+]
+
+[[package]]
+name = "learn-tiny-gpu"
+version = "0.1.0"
+source = { virtual = "." }
+dependencies = [
+    { name = "cocotb" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "cocotb", specifier = "==1.8.1" }]
