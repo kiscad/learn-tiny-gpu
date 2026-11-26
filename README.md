@@ -11,12 +11,15 @@
 1. **通关即运行** —— 每一关的出口都是一个跑起来的内核,而不是一份读后感
 2. **撞墙驱动** —— 每关收尾都会撞上一堵具体的墙,拆掉它就是下一关的全部内容
 3. **一鱼多吃** —— 同一个 matadd 内核会在多个关卡以不同硬件形态重跑,trace 与性能数字的变化,就是理解本身
-4. **先答题后对答案** —— tiny-gpu 源码就在 submodule 里。规则:自己卡满 1 小时,才允许看
+4. **先答题后对答案** —— tiny-gpu 源码就在 submodule 里。规则:设计问题自己卡满 1 小时,才允许看;语法/语义问题直接查,不算翻答案
 
 ## 仓库结构
 
 ```
 .
+├── .venv/           # Python 虚拟环境(uv sync 生成;已 gitignore)
+├── pyproject.toml   # uv 项目定义:cocotb 锁定 ==1.8.1(1.x 才兼容原版 Makefile)
+├── uv.lock          # 依赖锁定(随仓库提交,环境可复现)
 ├── README.md        # 本文件:通关地图与进度
 ├── gpu/             # 我的复现:一个不断演进的 cocotb + iverilog 工程,从第 1 关起从零搭起
 ├── notes/           # 每关一篇(level-N.md):目标、做法、trace 观察、与原版的差距、aha 时刻
@@ -28,6 +31,19 @@
 ### 第 0 关 · 看清终点
 
 跑通原版仿真,知道"通关"长什么样。读 `test/logs/` 里的日志:初始/最终数据内存、逐周期执行 trace。**通关**:能在 trace 里指出一条 `LDR` 从发请求到数据写回寄存器经历了哪些周期。彩蛋:把 `.threads 8` 改成 4 再跑一次,对比 trace 有何不同。
+
+### 第 0.5 关 · 语言地基:换脑子,不背语法
+
+零基础直接开写,头几堵墙全是**语言墙**(`always` 为什么"同时"执行、`=` 和 `<=` 差在哪),它们还会伪装成设计问题,让 1 小时规则误触发。所以在第 1 关前花两三个晚上垫一小块地基 —— 目标不是背语法,是把"顺序执行程序"的直觉换成"描述一块并发电路"。最小集恰好就是第 1 关要用的那几样:
+
+- **心智模型**:Verilog 是描述电路,不是执行程序;所有 `always` 块是并联的硬件
+- **时序 vs 组合**:`always_ff @(posedge clk)` = 触发器(PC、寄存器、状态机);`assign` / `always_comb` = 组合逻辑(ALU、译码器)
+- **`=` vs `<=`**:阻塞与非阻塞,新手 bug 第一大来源,值得单独一晚
+- **`case` / `if` / `parameter`**:剩下就是普通编程
+
+明确**不用**学:`#` 延迟、门级原语、综合约束、FPGA 流程、UVM;SystemVerilog 子集(`logic` 等)边遇到边查。资源只推荐 [HDLBits](https://hdlbits.01xz.net) —— 免费交互式练习,题目全是"给你电路,写出描述",刷完 *Circuits → Sequential Logic* 部分即可。
+
+**通关**:不看资料,写出①带同步复位的 8 位计数器,②带写使能的寄存器堆 —— 这正是第 1 关的头两块砖,写完直接搬进 `gpu/` 用。
 
 ### 第 1 关 · 点亮:一台只会算术的机器
 
@@ -84,6 +100,7 @@
 
 | 关卡 | matadd 周期数 | 硬件形态 |
 | --- | --- | --- |
+| 原版(参考答案) | **178** | tiny-gpu 原版:2 核 × 每核 4 线程 + 4 通道异步数据内存 |
 | 第 3 关 | 待填 | 单线程 + 理想内存 |
 | 第 4 关 | 待填 | 8 线程 + 理想内存 |
 | 第 6 关 | 待填 | 8 线程 + 真实内存延迟/带宽 |
@@ -96,15 +113,18 @@
 # iverilog(Ubuntu/Debian)
 sudo apt install iverilog
 
-# cocotb(Python 协程仿真框架)
-pip3 install cocotb
-
 # sv2v(SystemVerilog → Verilog 转换器)
 #    从 https://github.com/zachjs/sv2v/releases 下载,解压后放入 $PATH
 
-# 原版仿真需要 build 目录
-cd tiny-gpu && mkdir build
-make test_matadd   # 矩阵加法内核仿真,日志在 test/logs/
+# cocotb:必须装 1.x!原版 Makefile 依赖 cocotb 1.x 的 `cocotb-config --prefix`,
+# 该参数在 cocotb 2.0 已移除(踩坑 2026-11-26:装了 2.1.0,make 报
+# "cocotb-config: error: unrecognized arguments: --prefix")
+uv sync                           # 按 pyproject.toml + uv.lock 重建 .venv(依赖已锁 1.8.1)
+
+# 跑仿真:Makefile 运行期要在 PATH 里找到 cocotb-config,先激活 venv
+source .venv/bin/activate
+cd tiny-gpu && mkdir -p build
+make test_matadd   # 矩阵加法内核仿真,日志在 test/logs/log_*.txt
 ```
 
 自己的 `gpu/` 工程用同一套工具链,Makefile 与测试骨架可以到第 1 关时再从原版"偷师"。
@@ -112,6 +132,7 @@ make test_matadd   # 矩阵加法内核仿真,日志在 test/logs/
 ## 通关进度
 
 - [ ] 第 0 关 · 看清终点
+- [ ] 第 0.5 关 · 语言地基:换脑子,不背语法
 - [ ] 第 1 关 · 点亮:一台只会算术的机器
 - [ ] 第 2 关 · 让它会转弯,它成了计算机
 - [ ] 第 3 关 · 给它记忆:第一个真内核
@@ -126,6 +147,8 @@ make test_matadd   # 矩阵加法内核仿真,日志在 test/logs/
 | 日期 | 事项 |
 | --- | --- |
 | 2026-11-26 | 添加 tiny-gpu 为 submodule,制定通关地图 |
+| 2026-11-26 | 环境踩坑:cocotb 2.1.0 与原版 Makefile 不兼容(`--prefix` 已移除),venv 降级至 1.8.1;原版 matadd 仿真跑通(178 周期) |
+| 2026-11-26 | pyproject.toml 收尾:依赖锁定 `cocotb==1.8.1`,改用 `uv sync` 重建环境(uv.lock 入库,可复现) |
 
 ## 参考
 
